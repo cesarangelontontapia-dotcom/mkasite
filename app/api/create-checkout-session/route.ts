@@ -27,7 +27,10 @@ export async function POST(request: NextRequest) {
     } = body ?? {};
 
     if (!amount || !customer?.email || !customer?.name || !specifications) {
-      return NextResponse.json({ error: "Missing required checkout data." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing required checkout data." },
+        { status: 400 }
+      );
     }
 
     const stripe = getStripe();
@@ -38,6 +41,9 @@ export async function POST(request: NextRequest) {
       cancel_url: cancelUrl,
       customer_email: customer.email,
       payment_method_types: ["card"],
+      payment_intent_data: {
+        receipt_email: customer.email,
+      },
       line_items: [
         {
           quantity: 1,
@@ -46,7 +52,8 @@ export async function POST(request: NextRequest) {
             unit_amount: Number(amount) * 100,
             product_data: {
               name: productName || "MKASite Website Build",
-              description: "Custom website build with booking, payments, and lead forms.",
+              description:
+                "Custom website build with booking, payments, and lead forms.",
             },
           },
         },
@@ -64,6 +71,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error("create-checkout-session error", error);
-    return NextResponse.json({ error: "Unable to create Stripe checkout session." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to create Stripe checkout session." },
+      { status: 500 }
+    );
   }
 }
