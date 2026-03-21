@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       ].join("\n");
 
       await resend.emails.send({
-        from: "MKASite <onboarding@resend.dev>",
+        from: "MKASite <hello@mkasite.com>",
         to: leadNotificationEmail,
         subject: "New paid MKASite lead",
         text: emailBody,
